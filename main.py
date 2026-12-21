@@ -12,7 +12,7 @@ TG_BOT_TOKEN = os.environ.get("TG_BOT_TOKEN")
 TG_CHAT_ID = os.environ.get("TG_CHAT_ID")
 PROXY_SOCKS5 = os.environ.get("PROXY_SOCKS5", "").strip()
 
-TARGET_URL = "https://freemchost.com/app/servers/c7c2b4fa-c774-4ef4-ba73-11a8072819c9"
+TARGET_URL = "https://freemchost.com/app/servers/de1c3c58-0ef8-4d87-be38-0521865c582c"
 
 
 def send_telegram_message(text, photo_path=None):
