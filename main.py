@@ -337,12 +337,15 @@ def run():
             click_reset_button(page)
             capture_step(page, "步骤 6: 已跳转到目标服务器页面并点击 Reset")
 
-            print("6.1. 查找并点击 Billing 标签页...")
+            print("6.1. 直接访问 manage 标签页...")
             dismiss_maybe_later(page)
-            billing_tab = page.locator('button[role="tab"]:has-text("Billing")').first
-            billing_tab.wait_for(state="visible", timeout=10000)
-            billing_tab.click(force=True)
-            time.sleep(2)
+            page.goto(
+                "https://freemchost.com/app/servers/de1c3c58-0ef8-4d87-be38-0521865c582c?tab=manage",
+                wait_until="networkidle",
+            )
+            time.sleep(3)
+            dismiss_ads(page)
+            dismiss_maybe_later(page)
 
             print("7. 执行 Renew now...")
             click_renew_now_robust(page)
@@ -363,36 +366,4 @@ def run():
             dismiss_maybe_later(page)
             time_after = get_remaining_time(page)
             total_hours_after = parse_total_hours(time_after)
-            print(f"-> 续期后时间: {time_after} (约 {total_hours_after:.1f} 小时)")
-            capture_step(page, f"步骤 10: 续期结束，最新时间: {time_after}")
-
-            page.screenshot(path=screenshot_path, full_page=True)
-
-            report_msg = (
-                f"🎉 **Freemchost 自动续期任务全部成功**\n\n"
-                f"👤 **账号**: `{EMAIL}`\n"
-                f"⏳ **续期前剩余**: {time_before}\n"
-                f"⏳ **续期后剩余**: {time_after}\n"
-                f"⏰ **执行时间**: {time.strftime('%Y-%m-%d %H:%M:%S')}"
-            )
-            send_telegram_message(report_msg, screenshot_path)
-
-        except Exception as e:
-            print(f"❌ 运行过程中发生错误: {e}")
-            try:
-                dismiss_ads(page)
-                dismiss_maybe_later(page)
-                page.screenshot(path=screenshot_path, full_page=True)
-                error_msg = f"❌ **Freemchost 自动续期任务失败**\n\n**错误原因**: `{str(e)}`"
-                send_telegram_message(error_msg, screenshot_path)
-            except Exception:
-                send_telegram_message(
-                    f"❌ **Freemchost 自动续期任务失败**\n\n**错误原因**: `{str(e)}` (未能截取画面)"
-                )
-        finally:
-            context.close()
-            browser.close()
-
-
-if __name__ == "__main__":
-    run()
+            print(f"
