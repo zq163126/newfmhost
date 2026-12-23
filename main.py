@@ -366,4 +366,36 @@ def run():
             dismiss_maybe_later(page)
             time_after = get_remaining_time(page)
             total_hours_after = parse_total_hours(time_after)
-            print(f"
+            print(f"-> 续期后时间: {time_after} (约 {total_hours_after:.1f} 小时)")
+            capture_step(page, f"步骤 10: 续期结束，最新时间: {time_after}")
+
+            page.screenshot(path=screenshot_path, full_page=True)
+
+            report_msg = (
+                f"🎉 **Freemchost 自动续期任务全部成功**\n\n"
+                f"👤 **账号**: `{EMAIL}`\n"
+                f"⏳ **续期前剩余**: {time_before}\n"
+                f"⏳ **续期后剩余**: {time_after}\n"
+                f"⏰ **执行时间**: {time.strftime('%Y-%m-%d %H:%M:%S')}"
+            )
+            send_telegram_message(report_msg, screenshot_path)
+
+        except Exception as e:
+            print(f"❌ 运行过程中发生错误: {e}")
+            try:
+                dismiss_ads(page)
+                dismiss_maybe_later(page)
+                page.screenshot(path=screenshot_path, full_page=True)
+                error_msg = f"❌ **Freemchost 自动续期任务失败**\n\n**错误原因**: `{str(e)}`"
+                send_telegram_message(error_msg, screenshot_path)
+            except Exception:
+                send_telegram_message(
+                    f"❌ **Freemchost 自动续期任务失败**\n\n**错误原因**: `{str(e)}` (未能截取画面)"
+                )
+        finally:
+            context.close()
+            browser.close()
+
+
+if __name__ == "__main__":
+    run()
