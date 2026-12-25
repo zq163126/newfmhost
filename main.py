@@ -317,6 +317,15 @@ def run():
             print(f"-> 当前剩余续期时间: {time_before} (约 {total_hours:.1f} 小时)")
             capture_step(page, f"步骤 5: 读取剩余时间 ({time_before})")
 
+            print("5.1. 访问目标服务器面板页面并执行 Reset...")
+            dismiss_maybe_later(page)
+            page.goto(TARGET_URL, wait_until="networkidle")
+            time.sleep(4)
+            dismiss_ads(page)
+            dismiss_maybe_later(page)
+            click_reset_button(page)
+            capture_step(page, "步骤 5.1: 已跳转到目标服务器页面并点击 Reset")
+
             if total_hours > 24:
                 msg = (
                     f"ℹ️ **Freemchost 自动续期跳过**\n\n"
